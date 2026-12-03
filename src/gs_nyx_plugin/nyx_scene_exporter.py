@@ -1,3 +1,4 @@
+# Modified from gs-nyx-plugin 0.1.10 to run on Genesis World 1.5.0 (see README.md).
 """Nyx Scene Exporter for Genesis."""
 
 # External dependencies
@@ -596,8 +597,12 @@ class NyxSceneExporter:
 
     def _build_vgeom_instances(self, entity, instance_idx):
         """Build instances from entity vgeoms."""
-        vgeoms_pos = qd_to_torch(self._scene.rigid_solver.dyn_state.vgeoms.pos).cpu()
-        vgeoms_quat = qd_to_torch(self._scene.rigid_solver.dyn_state.vgeoms.quat).cpu()
+        # (n_vgeoms, n_envs, k), as the Genesis 1.4 fields were laid out
+        vgeoms_pos = self._scene.rigid_solver.get_vgeoms_pos().cpu()
+        vgeoms_quat = self._scene.rigid_solver.get_vgeoms_quat().cpu()
+        if vgeoms_pos.dim() == 2:
+            vgeoms_pos, vgeoms_quat = vgeoms_pos[None], vgeoms_quat[None]
+        vgeoms_pos, vgeoms_quat = vgeoms_pos.transpose(0, 1), vgeoms_quat.transpose(0, 1)
 
         # Generate a unique UUID for the whole entity
         entity_uuid = nps.generate_uuid()
@@ -686,7 +691,7 @@ class NyxSceneExporter:
             instance.uuid = entity_uuid
 
             # For MJCFs we want to keep track of the link and subgeometry name.
-            if isinstance(vgeom.entity.morph, gs.morphs.MJCF):
+            if isinstance(vgeom.entity.morph, (gs.morphs.MJCF, gs.morphs.URDF)):
                 instance.name = f"{vgeom.link.name}_{vgeom.link.vgeoms.index(vgeom)}"
 
             self._scene_asset.set_instance(instance_idx, instance)

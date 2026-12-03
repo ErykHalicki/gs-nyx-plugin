@@ -1,3 +1,4 @@
+# Modified from gs-nyx-plugin 0.1.10 to run on Genesis World 1.5.0 (see README.md).
 """
 Nyx Camera Sensor for Genesis - GPU-accelerated rendering via Nyx renderer.
 """
@@ -436,7 +437,9 @@ class NyxCameraSensor(
         scene = self._manager._sim.scene
 
         # Update visualization transforms
-        scene.visualizer.update_visual_states()
+        # Genesis 1.5 renamed update_visual_states (moving attached cameras) to update_cameras
+        update = getattr(scene.visualizer, "update_visual_states", None) or scene.visualizer.update_cameras
+        update()
 
         # Compute per-env attachment transforms for ALL attached sensors
         for sensor in sensors:

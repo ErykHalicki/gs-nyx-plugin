@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gs-nyx-plugin"
-version = "0.1.10"
+version = "0.1.10+genesis1.5"
 description = "Genesis integration plugin for Nyx Renderer"
 authors = [{ name = "Genesis AI" }]
 maintainers = [
@@ -14,8 +14,9 @@ maintainers = [
 license = { file = "LICENSE.txt" }
 requires-python = ">=3.10"
 dependencies = [
-  "genesis-world<1.5.0,>=1.4.0",
-  "gs-nyx>=0.1.8",
+  # the patches below target Genesis 1.5.0 internals; gs-nyx 0.1.10+ dropped BridgeUpdateDesc
+  "genesis-world==1.5.0",
+  "gs-nyx==0.1.9",
   "numpy<2.4,>=1.26.4",
   "pydantic",
 ]

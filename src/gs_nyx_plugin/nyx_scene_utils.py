@@ -1,3 +1,4 @@
+# Modified from gs-nyx-plugin 0.1.10 to run on Genesis World 1.5.0 (see README.md).
 """Internal helpers used by the Nyx scene exporter.
 
 Not part of the public plugin API. ``__all__`` is empty so Sphinx's
@@ -162,9 +163,6 @@ def should_export_at_geom_level(entity):
         if ext in gs.morphs.GLTF_FORMATS:
             return False
 
-    if isinstance(entity.morph, gs.morphs.URDF):
-        return False
-
     if isinstance(entity.morph, gs.morphs.Primitive):
         return False
 
@@ -219,7 +217,7 @@ def file_morph_scale(morph):
 
 def exports_mesh_from_memory(vgeom):
     return (
-        isinstance(vgeom.entity.morph, gs.morphs.MJCF)
+        isinstance(vgeom.entity.morph, (gs.morphs.MJCF, gs.morphs.URDF))
         or "mesh_path" not in vgeom.metadata
     )
 

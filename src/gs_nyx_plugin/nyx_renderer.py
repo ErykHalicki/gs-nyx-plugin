@@ -1,3 +1,4 @@
+# Modified from gs-nyx-plugin 0.1.10 to run on Genesis World 1.5.0 (see README.md).
 """Nyx Renderer integration for Genesis simulation."""
 
 # External imports
@@ -827,9 +828,8 @@ class NyxPyRenderer:
             current_entity = current_vgeom.entity
 
             currentRef.targetUUID = entity_to_uuid(pair_list, current_entity)
-            if isinstance(current_entity.morph, gs.morphs.URDF):
-                currentRef.nodeName = current_vgeom.link.name
-            elif isinstance(current_entity.morph, gs.morphs.MJCF):
+            # A URDF link may hold several visuals: address each one, as for MJCF
+            if isinstance(current_entity.morph, (gs.morphs.MJCF, gs.morphs.URDF)):
                 currentRef.nodeName = f"{current_vgeom.link.name}_{current_vgeom.link.vgeoms.index(current_vgeom)}"
             else:
                 currentRef.nodeName = ""
@@ -925,16 +925,12 @@ class NyxPyRenderer:
         performs the float64 to float32 conversion and any CPU to GPU transfer.
         """
         # Get the current frame rigid geometry data from Genesis
-        geom_pos_tensor = qd_to_torch(
-            self._rigid_solver.dyn_state.vgeoms.pos,
-            transpose=True,
-            copy=False,
-        )
-        geom_rot_tensor = qd_to_torch(
-            self._rigid_solver.dyn_state.vgeoms.quat,
-            transpose=True,
-            copy=False,
-        )
+        # Genesis 1.5 keeps visual geom poses in the render context: read them through the solver,
+        # (n_envs, n_vgeoms, k), a leading env axis added for an unbatched scene
+        geom_pos_tensor = self._rigid_solver.get_vgeoms_pos()
+        geom_rot_tensor = self._rigid_solver.get_vgeoms_quat()
+        if geom_pos_tensor.dim() == 2:
+            geom_pos_tensor, geom_rot_tensor = geom_pos_tensor[None], geom_rot_tensor[None]
         if self._geom_pos_tensor_backend is not None:
             self._geom_pos_tensor_backend.copy_(geom_pos_tensor)
             self._geom_rot_tensor_backend.copy_(geom_rot_tensor)
