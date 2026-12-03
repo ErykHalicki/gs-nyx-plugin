@@ -16,6 +16,8 @@ the changes follow in their own commits. Licensed under Apache-2.0, as upstream 
   ones already were. Upstream hands the URDF to Nyx's importer and updates poses by link name, so of a link with
   several `<visual>` elements only one is drawn (the others still cast shadows), and URDF colors are lost. This
   also lifts the need for `merge_fixed_links=False`.
+- `nyx_scene_exporter.py`: a vgeom exported on its own takes the roughness and metalness of its surface
+  (`vgeom.vmesh.surface`), not only its color.
 - `pyproject.toml`: requires `genesis-world==1.5.0` and `gs-nyx==0.1.9`.
 
 ## Install

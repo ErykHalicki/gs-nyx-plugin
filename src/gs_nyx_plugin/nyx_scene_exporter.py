@@ -677,6 +677,14 @@ class NyxSceneExporter:
                 mat.albedoColor = nps.float4(
                     geom_color[0], geom_color[1], geom_color[2], geom_color[3]
                 )
+                # The roughness and metalness a vgeom's surface was given (e.g. per URDF material)
+                surface = getattr(vgeom.vmesh, "surface", None)
+                if getattr(surface, "roughness", None) is not None:
+                    mat.set_properties(nps.EMaterialProperty.PerceptualRoughness)
+                    mat.perceptualRoughness = surface.roughness
+                if getattr(surface, "metallic", None) is not None:
+                    mat.set_properties(nps.EMaterialProperty.Metalness)
+                    mat.metalness = surface.metallic
                 instance.matOverride = mat
             else:
                 # Pass vgeom.vmesh to access metadata (e.g., texture_path for primitives)
