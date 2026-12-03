@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gs-nyx-plugin"
+version = "0.1.10"
+description = "Genesis integration plugin for Nyx Renderer"
+authors = [{ name = "Genesis AI" }]
+maintainers = [
+  { name = "Anis Benyoub", email = "anis.benyoub@genesis-ai.company" },
+  { name = "Antoine Lelievre", email = "antoine.lelievre@genesis-ai.company" },
+]
+license = { file = "LICENSE.txt" }
+requires-python = ">=3.10"
+dependencies = [
+  "genesis-world<1.5.0,>=1.4.0",
+  "gs-nyx>=0.1.8",
+  "numpy<2.4,>=1.26.4",
+  "pydantic",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/Genesis-Embodied-AI/genesis-nyx"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gs_nyx_plugin"]
