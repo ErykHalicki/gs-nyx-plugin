@@ -18,6 +18,9 @@ the changes follow in their own commits. Licensed under Apache-2.0, as upstream 
   also lifts the need for `merge_fixed_links=False`.
 - `nyx_scene_exporter.py`: a vgeom exported on its own takes the roughness and metalness of its surface
   (`vgeom.vmesh.surface`), not only its color.
+- `nyx_scene_exporter.py`, `nyx_scene_utils.py`: convert Genesis colors (sRGB, as the rasterizer shows them) to the
+  linear albedo Nyx shades with. Upstream passed them as linear, so dark colors rendered grey and saturated ones
+  washed out (a (0.85, 0.2, 0.2) red came out pink).
 - `pyproject.toml`: requires `genesis-world==1.5.0` and `gs-nyx==0.1.9`.
 
 ## Install

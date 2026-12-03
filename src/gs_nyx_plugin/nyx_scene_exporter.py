@@ -16,6 +16,7 @@ from gs_nyx import nyx_py_sdk as nps
 # Relative imports
 from .nyx_camera_shared_metadata import _nyx_random_string
 from .nyx_scene_utils import (
+    srgb_to_linear,
     get_rel_asset_path,
     instance_type,
     primitive_type,
@@ -314,7 +315,7 @@ class NyxSceneExporter:
         # Colors and alpha
         if hasattr(surface, "color") and surface.color is not None:
             mat.set_properties(nps.EMaterialProperty.AlbedoColor)
-            color = surface.color
+            color = [srgb_to_linear(c) for c in surface.color[:3]]
             alpha = getattr(surface, "opacity", None)
             if alpha is None:
                 alpha = 1.0
@@ -421,7 +422,7 @@ class NyxSceneExporter:
         # Always set albedo color (default to white if not specified)
         mat.set_properties(nps.EMaterialProperty.AlbedoColor)
         if hasattr(surface, "color") and surface.color is not None:
-            color = surface.color
+            color = [srgb_to_linear(c) for c in surface.color[:3]]
             alpha = (
                 getattr(surface, "opacity", 1.0) if surface.opacity is not None else 1.0
             )
@@ -675,7 +676,7 @@ class NyxSceneExporter:
                 mat = nps.MaterialAsset()
                 mat.set_properties(nps.EMaterialProperty.AlbedoColor)
                 mat.albedoColor = nps.float4(
-                    geom_color[0], geom_color[1], geom_color[2], geom_color[3]
+                    srgb_to_linear(geom_color[0]), srgb_to_linear(geom_color[1]), srgb_to_linear(geom_color[2]), geom_color[3]
                 )
                 # The roughness and metalness a vgeom's surface was given (e.g. per URDF material)
                 surface = getattr(vgeom.vmesh, "surface", None)

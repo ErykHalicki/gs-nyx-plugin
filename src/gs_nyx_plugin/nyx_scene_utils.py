@@ -343,3 +343,9 @@ def particle_recon_budget(solver, entity):
 # can resolve either name. Prefer ``particle_recon_budget`` for new code.
 def mpm_recon_budget(mpm_solver, entity):
     return particle_recon_budget(mpm_solver, entity)
+
+
+def srgb_to_linear(c):
+    """A Genesis color, sRGB as the rasterizer shows it, as the linear albedo Nyx shades with."""
+    c = float(c)
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
